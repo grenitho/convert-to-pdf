@@ -83,6 +83,7 @@ export function initConvertTool() {
     // Sub-mode Switcher (To PDF vs PDF to Images)
     const subPills = document.querySelectorAll('.convert-sub-pill');
     const uploadForm = document.getElementById('uploadForm');
+    const pdfToOfficePanel = document.getElementById('pdfToOfficePanel');
     const pdfToImgPanel = document.getElementById('pdfToImgPanel');
 
     subPills.forEach(pill => {
@@ -91,9 +92,133 @@ export function initConvertTool() {
             pill.classList.add('active');
             const mode = pill.getAttribute('data-conv-mode');
             uploadForm.style.display = mode === 'to-pdf' ? 'block' : 'none';
+            pdfToOfficePanel.style.display = mode === 'pdf-to-office' ? 'block' : 'none';
             pdfToImgPanel.style.display = mode === 'pdf-to-img' ? 'block' : 'none';
             hideMessage();
             hideResultCard();
+        });
+    });
+
+    // === SUB-PANEL C: PDF -> WORD (.DOCX) / EXCEL (.XLSX) ===
+    const officeInput = document.getElementById('pdfOfficeFileInput');
+    const officeLabel = document.getElementById('pdfOfficeFileLabel');
+    const officeText = document.getElementById('pdfOfficeFileText');
+    const officePreview = document.getElementById('pdfOfficePreview');
+    const officeBtn = document.getElementById('pdfOfficeConvertBtn');
+    const officeBtnText = document.getElementById('pdfOfficeBtnText');
+    const officeSpinner = document.getElementById('pdfOfficeSpinner');
+    const officeProgBox = document.getElementById('pdfOfficeProgressBox');
+    const officeProgFill = document.getElementById('pdfOfficeProgressFill');
+    const officeProgPct = document.getElementById('pdfOfficeProgressPct');
+    const officeProgStat = document.getElementById('pdfOfficeProgressStatus');
+    const officeFmtPills = document.querySelectorAll('.office-fmt-pill');
+    const officeDesc = document.getElementById('pdfOfficeDesc');
+
+    let selectedOfficeFmt = 'docx';
+    let selectedPdfForOffice = null;
+
+    const updateOfficeLabels = () => {
+        officeBtnText.textContent = selectedOfficeFmt === 'docx'
+            ? 'Convert PDF ke Word (.docx)'
+            : 'Convert PDF ke Excel (.xlsx)';
+        officeDesc.textContent = selectedOfficeFmt === 'docx'
+            ? 'Mempertahankan paragraf, font, dan tabel asli ke dokumen Microsoft Word (.docx).'
+            : 'Mengekstrak tabel & angka dari setiap halaman PDF menjadi sheet terpisah di Excel (.xlsx).';
+    };
+
+    officeFmtPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            officeFmtPills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            selectedOfficeFmt = pill.getAttribute('data-office-fmt');
+            updateOfficeLabels();
+            hideMessage();
+            hideResultCard();
+        });
+    });
+
+    const resetOffice = () => {
+        selectedPdfForOffice = null;
+        officeInput.value = '';
+        officeText.textContent = 'Pilih file PDF untuk diubah ke Word / Excel';
+        officeBtn.disabled = true;
+        officePreview.classList.remove('visible');
+    };
+
+    const handleOfficeFile = (file) => {
+        if (!file) return resetOffice();
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+            return showMessage('Silakan pilih file berformat PDF.', 'error');
+        }
+        selectedPdfForOffice = file;
+        officeText.textContent = file.name;
+        officeBtn.disabled = false;
+        hideMessage();
+        hideResultCard();
+
+        document.getElementById('pdfOfficePreviewName').textContent = file.name;
+        document.getElementById('pdfOfficePreviewSize').textContent = formatFileSize(file.size);
+        officePreview.classList.add('visible');
+    };
+
+    officeInput.addEventListener('change', (e) => handleOfficeFile(e.target.files[0]));
+    bindDropzone(officeLabel, officeInput, (files) => handleOfficeFile(files[0]));
+    document.getElementById('pdfOfficeRemoveBtn').addEventListener('click', () => {
+        resetOffice();
+        hideMessage();
+        hideResultCard();
+    });
+
+    officeBtn.addEventListener('click', () => {
+        if (!selectedPdfForOffice) return;
+
+        officeBtn.disabled = true;
+        officeBtnText.textContent = 'Mengonversi PDF...';
+        officeSpinner.style.display = 'inline-block';
+        officeProgBox.classList.add('visible');
+        hideMessage();
+        hideResultCard();
+
+        const formData = new FormData();
+        formData.append('file', selectedPdfForOffice);
+        formData.append('format', selectedOfficeFmt);
+
+        sendXhrForm({
+            url: '/api/pdf-to-office',
+            formData,
+            onProgress: (pct, label) => {
+                officeProgFill.style.width = `${pct}%`;
+                officeProgPct.textContent = `${pct}%`;
+                officeProgStat.textContent = pct === 100
+                    ? (selectedOfficeFmt === 'docx' ? 'Menyusun dokumen Word...' : 'Mengekstrak tabel ke Excel...')
+                    : label;
+            },
+            onSuccess: (blob, filename) => {
+                const defaultExt = selectedOfficeFmt;
+                const finalName = filename === 'hasil.pdf'
+                    ? selectedPdfForOffice.name.replace(/\.pdf$/i, `.${defaultExt}`)
+                    : filename;
+
+                document.getElementById('resultBadge').textContent = 'Auto-hapus server aktif';
+                showResultCard({
+                    title: selectedOfficeFmt === 'docx' ? 'Konversi ke Word Berhasil' : 'Konversi ke Excel Berhasil',
+                    meta: `${finalName} • Ukuran: ${formatFileSize(blob.size)}`,
+                    blob,
+                    filename: finalName
+                });
+                saveHistory(`PDF→${defaultExt.toUpperCase()}: ${selectedPdfForOffice.name}`, finalName, blob.size);
+                resetOffice();
+                setTimeout(() => officeProgBox.classList.remove('visible'), 800);
+                updateOfficeLabels();
+                officeSpinner.style.display = 'none';
+            },
+            onError: (msg) => {
+                showMessage(msg, 'error');
+                officeProgBox.classList.remove('visible');
+                officeBtn.disabled = false;
+                updateOfficeLabels();
+                officeSpinner.style.display = 'none';
+            }
         });
     });
 
@@ -599,3 +724,4 @@ export function initCompressTool() {
         });
     });
 }
+

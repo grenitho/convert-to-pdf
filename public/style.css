@@ -1138,3 +1138,6 @@ body {
     background: linear-gradient(135deg, var(--btn-bg) 0%, var(--btn-hover-bg) 100%);
     box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
 }
+
+#pdfOfficeFileInput { display: none !important; }
+

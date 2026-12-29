@@ -11,6 +11,7 @@ app.use('/api', require('./routes/convert'));
 app.use('/api', require('./routes/merge'));
 app.use('/api', require('./routes/compress'));
 app.use('/api', require('./routes/security'));
+app.use('/api', require('./routes/pdfToOffice'));
 
 app.use((req, res, next) => {
     if (req.path.startsWith('/api')) {

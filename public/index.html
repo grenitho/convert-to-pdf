@@ -61,10 +61,11 @@
 
         <!-- ==================== TAB 1: CONVERT (FILES -> PDF & PDF -> IMAGES) ==================== -->
         <section id="convertSection" class="upload-section">
-            <!-- Sub-mode Switcher -->
-            <div class="mode-pills" style="grid-template-columns: 1fr 1fr; margin-bottom: 16px;">
-                <button type="button" class="mode-pill convert-sub-pill active" data-conv-mode="to-pdf">Dokumen / Gambar → PDF</button>
-                <button type="button" class="mode-pill convert-sub-pill" data-conv-mode="pdf-to-img">PDF → Gambar (PNG / JPG)</button>
+            <!-- Sub-mode Switcher (3 Mode Konversi) -->
+            <div class="mode-pills" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 16px;">
+                <button type="button" class="mode-pill convert-sub-pill active" data-conv-mode="to-pdf">File → PDF</button>
+                <button type="button" class="mode-pill convert-sub-pill" data-conv-mode="pdf-to-office">PDF → Word / Excel</button>
+                <button type="button" class="mode-pill convert-sub-pill" data-conv-mode="pdf-to-img">PDF → Gambar</button>
             </div>
 
             <!-- Sub-panel A: Dokumen/Gambar ke PDF -->
@@ -117,6 +118,63 @@
                 </div>
             </form>
 
+            
+            <!-- Sub-panel C: PDF ke Word (.docx) / Excel (.xlsx) -->
+            <div id="pdfToOfficePanel" style="display: none;">
+                <div class="input-group">
+                    <input type="file" id="pdfOfficeFileInput" accept=".pdf">
+                    <label for="pdfOfficeFileInput" id="pdfOfficeFileLabel" class="dropzone">
+                        <div class="dropzone-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+                        </div>
+                        <span id="pdfOfficeFileText" class="dropzone-title">Pilih file PDF untuk diubah ke Word / Excel</span>
+                        <span class="drag-hint">Optimal untuk PDF teks digital (bukan hasil scan/foto) • Maks 40MB</span>
+                        <div class="format-badges">
+                            <span>WORD (.DOCX)</span><span>EXCEL (.XLSX)</span><span>SMART TABLE EXTRACT</span>
+                        </div>
+                    </label>
+
+                    <div id="pdfOfficePreview" class="file-preview">
+                        <div class="file-preview-header">
+                            <span class="file-preview-title">File PDF Terpilih</span>
+                            <button type="button" id="pdfOfficeRemoveBtn" class="file-preview-remove" aria-label="Hapus file">×</button>
+                        </div>
+                        <div class="file-preview-details">
+                            <span id="pdfOfficePreviewName" class="file-preview-name"></span>
+                            <div class="file-preview-meta">
+                                <span class="meta-pill">PDF Document</span>
+                                <span id="pdfOfficePreviewSize" class="meta-pill"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="security-options">
+                        <label class="field-label">Format Tujuan</label>
+                        <div class="mode-pills" style="grid-template-columns: 1fr 1fr; margin-bottom: 8px;">
+                            <button type="button" class="mode-pill office-fmt-pill active" data-office-fmt="docx">Word (.docx)</button>
+                            <button type="button" class="mode-pill office-fmt-pill" data-office-fmt="xlsx">Excel (.xlsx)</button>
+                        </div>
+                        <p id="pdfOfficeDesc" class="organize-hint" style="margin-bottom:0;">
+                            Mempertahankan paragraf, font, dan tabel asli ke dokumen Microsoft Word (.docx).
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" id="pdfOfficeConvertBtn" class="primary-btn" disabled>
+                    <span id="pdfOfficeBtnText">Convert PDF ke Word (.docx)</span>
+                    <span id="pdfOfficeSpinner" class="spinner" style="display: none;"></span>
+                </button>
+
+                <div id="pdfOfficeProgressBox" class="progress-container">
+                    <div class="progress-header">
+                        <span id="pdfOfficeProgressStatus" class="progress-status">Mengunggah...</span>
+                        <span id="pdfOfficeProgressPct" class="progress-percentage">0%</span>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="pdfOfficeProgressFill" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
             <!-- Sub-panel B: PDF ke Gambar (Client-Side Render + ZIP) -->
             <div id="pdfToImgPanel" style="display: none;">
                 <div class="input-group">
@@ -439,3 +497,4 @@
 </body>
 
 </html>
+
