@@ -1182,3 +1182,52 @@ body {
     border: 1.5px solid var(--btn-bg);
     box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
 }
+
+/* =========================================
+   21. Mobile Responsive & Touch Polish
+   ========================================= */
+@media (max-width: 540px) {
+    body {
+        padding: 12px 10px 32px;
+    }
+
+    .container {
+        padding: 20px 14px;
+        border-radius: 16px;
+    }
+
+    .tabs-container.five-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .tabs-container.five-tabs .tab-btn {
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+    }
+
+    .mode-pills {
+        grid-template-columns: 1fr !important;
+        gap: 6px;
+    }
+
+    .field-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .pages-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .merge-file-item {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .merge-file-name {
+        flex: 1 1 65%;
+    }
+}
