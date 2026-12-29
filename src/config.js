@@ -1,12 +1,12 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 
 const config = {
   port: process.env.PORT || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 26214400, // Default 25MB dalam bytes
+  maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 41943040, // Default 40MB
   uploadDir: process.env.UPLOAD_DIR || './tmp/uploads',
   convertedDir: process.env.CONVERTED_DIR || './tmp/converted',
-  conversionTimeout: parseInt(process.env.CONVERSION_TIMEOUT, 10) || 120000, // Default 120 detik dalam ms
+  conversionTimeout: parseInt(process.env.CONVERSION_TIMEOUT, 10) || 120000,
 };
 
 module.exports = config;

@@ -1,0 +1,10 @@
+Source Code: GitHub Private Repository (grenitho/convert-to-pdf).
+Git Credential: Menggunakan PAT (Personal Access Token) yang disimpan via git config --global credential.helper store.
+
+  cd /opt/convert-to-pdf-app
+  git pull origin main
+  npm install # jika ada dependensi baru
+  npx pm2 restart convert-to-pdf
+
+Monitoring: npx pm2 logs convert-to-pdf --lines 50 atau npx pm2 status.
+PM2 Startup: Sudah di-save dan di-enable via systemd (pm2-ubuntu.service).

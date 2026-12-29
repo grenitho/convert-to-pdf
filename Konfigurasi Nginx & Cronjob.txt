@@ -1,0 +1,17 @@
+Konfigurasi Nginx (/etc/nginx/sites-available/allfilestopdf)
+client_max_body_size 45M;
+Proxy timeouts: 210s.
+Memiliki blok location khusus untuk bypass Basic Auth pada file PWA (manifest.json, sw.js, icon-*.png).
+Memblokir akses langsung ke folder /tmp/.
+
+
+Cron Jobs (Crontab user ubuntu)
+# Kill zombie LibreOffice processes every 15 minutes
+*/15 * * * * pkill -9 -f soffice.bin
+
+# Monitor waha-todolist RAM usage
+0 * * * * docker stats --no-stream --format "{{.Name}}: {{.MemUsage}}" waha-todolist >> ~/waha-ram.log
+
+# Cleanup old files in tmp/uploads and tmp/converted (older than 1 hour)
+0 * * * * find /opt/convert-to-pdf-app/tmp/uploads -type f -mmin +60 -delete
+0 * * * * find /opt/convert-to-pdf-app/tmp/converted -type f -mmin +60 -delete

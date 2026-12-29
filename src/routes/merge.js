@@ -1,19 +1,22 @@
-const express = require('express');
+﻿const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const { fileTypeFromFile } = require('file-type');
+const fs = require('fs');
 const { mergePdfs } = require('../services/merger');
 const { cleanupFiles } = require('../middleware/cleanup');
+const config = require('../config');
 
 const router = express.Router();
 
-// Multer setup untuk multiple files
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, process.env.UPLOAD_DIR || './tmp/uploads');
+        const uploadPath = config.uploadDir;
+        if (!fs.existsSync(uploadPath)) {
+            fs.mkdirSync(uploadPath, { recursive: true });
+        }
+        cb(null, uploadPath);
     },
     filename: (req, file, cb) => {
-        // Sanitize filename & buat unik untuk mencegah collision
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
         const ext = path.extname(file.originalname);
         cb(null, 'merge-' + uniqueSuffix + ext);
@@ -23,11 +26,10 @@ const storage = multer.diskStorage({
 const upload = multer({
     storage: storage,
     limits: {
-        fileSize: 40 * 1024 * 1024, // 40MB per file
-        files: 10 // Maksimal 10 file
+        fileSize: config.maxFileSize,
+        files: 10
     },
     fileFilter: (req, file, cb) => {
-        // Filter awal berdasarkan ekstensi dan mimetype
         if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
             cb(null, true);
         } else {
@@ -36,18 +38,16 @@ const upload = multer({
     }
 });
 
-// Endpoint POST /api/merge
 router.post('/merge', upload.array('files', 10), async (req, res) => {
     const uploadedFiles = req.files || [];
     const filePaths = uploadedFiles.map(f => f.path);
 
     try {
-        // Validasi jumlah file
         if (uploadedFiles.length < 2) {
             throw new Error('Please upload at least 2 PDF files to merge.');
         }
 
-        // Validasi Magic Bytes untuk semua file (Keamanan ketat)
+        const { fileTypeFromFile } = await import('file-type');
         for (const file of uploadedFiles) {
             const type = await fileTypeFromFile(file.path);
             if (!type || type.mime !== 'application/pdf') {
@@ -55,30 +55,22 @@ router.post('/merge', upload.array('files', 10), async (req, res) => {
             }
         }
 
-        // Proses merge
         const mergedBuffer = await mergePdfs(filePaths);
 
-        // Set headers untuk download
         res.set({
             'Content-Type': 'application/pdf',
             'Content-Disposition': `attachment; filename="merged-${Date.now()}.pdf"`,
             'Content-Length': mergedBuffer.length
         });
 
-        // Kirim file
         res.send(mergedBuffer);
-
-        // Cleanup file uploaded setelah berhasil dikirim
         cleanupFiles(filePaths);
 
     } catch (error) {
         console.error('[Merge Error]:', error.message);
-
-        // Cleanup file jika terjadi error
         if (filePaths.length > 0) {
             cleanupFiles(filePaths);
         }
-
         const statusCode = error.message.includes('valid PDF') || error.message.includes('at least 2') ? 400 : 500;
         res.status(statusCode).json({ error: error.message });
     }
