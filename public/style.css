@@ -1141,3 +1141,44 @@ body {
 
 #pdfOfficeFileInput { display: none !important; }
 
+
+/* =========================================
+   20. Crisp Borders for Inactive Tabs & Pills
+   ========================================= */
+.tabs-container,
+.mode-pills {
+    gap: 8px;
+    padding: 6px;
+}
+
+.tab-btn,
+.mode-pill {
+    border: 1.5px solid var(--border-color);
+    background-color: rgba(148, 163, 184, 0.08);
+    transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .tab-btn,
+[data-theme="dark"] .mode-pill {
+    border: 1.5px solid #2d3b52;
+    background-color: rgba(30, 41, 59, 0.45);
+}
+
+.tab-btn:hover:not(.active),
+.mode-pill:hover:not(.active) {
+    border-color: var(--border-strong);
+    background-color: rgba(148, 163, 184, 0.16);
+}
+
+[data-theme="dark"] .tab-btn:hover:not(.active),
+[data-theme="dark"] .mode-pill:hover:not(.active) {
+    border-color: #475569;
+    background-color: rgba(51, 65, 85, 0.65);
+}
+
+.tab-btn.active,
+.mode-pill.active {
+    background-color: var(--pill-active-bg);
+    border: 1.5px solid var(--btn-bg);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.22);
+}
