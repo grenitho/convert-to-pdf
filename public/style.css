@@ -941,3 +941,124 @@ header p {
         grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
     }
 }
+
+/* =========================================
+   18. Drag-to-Reorder Merge & Security UI
+   ========================================= */
+#securityFileInput {
+    display: none !important;
+}
+
+.tabs-container.five-tabs {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.merge-file-item {
+    cursor: grab;
+    gap: 8px;
+}
+
+.merge-file-item.dragging {
+    opacity: 0.45;
+    border-style: dashed;
+}
+
+.drag-handle {
+    color: var(--subheader-color);
+    font-size: 14px;
+    cursor: grab;
+    user-select: none;
+}
+
+.merge-order-btns {
+    display: flex;
+    gap: 3px;
+}
+
+.order-btn {
+    background: var(--container-bg);
+    border: 1px solid var(--border-color);
+    color: var(--subheader-color);
+    font-size: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-btn:hover:not(:disabled) {
+    border-color: var(--btn-bg);
+    color: var(--btn-bg);
+}
+
+.order-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.security-options {
+    margin-top: 16px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.mode-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background-color: var(--pill-bg);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 14px;
+}
+
+.mode-pill {
+    background: transparent;
+    border: none;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--subheader-color);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mode-pill.active {
+    background-color: var(--pill-active-bg);
+    color: var(--btn-bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.field-row {
+    margin-bottom: 10px;
+}
+
+.field-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--subheader-color);
+    margin-bottom: 5px;
+}
+
+@media (max-width: 600px) {
+    .tabs-container.five-tabs {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .field-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}

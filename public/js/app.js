@@ -2,6 +2,7 @@
 import { initHistory } from './history.js';
 import { initConvertTool, initMergeTool, initCompressTool } from './tools.js';
 import { initOrganizeTool } from './organizer.js';
+import { initSecurityTool } from './security.js';
 
 ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
     document.body.addEventListener(evt, (e) => {
@@ -15,7 +16,8 @@ const sections = {
     convert: document.getElementById('convertSection'),
     merge: document.getElementById('mergeSection'),
     organize: document.getElementById('organizeSection'),
-    compress: document.getElementById('compressSection')
+    compress: document.getElementById('compressSection'),
+    security: document.getElementById('securitySection')
 };
 
 tabBtns.forEach(btn => {
@@ -28,7 +30,6 @@ tabBtns.forEach(btn => {
             sections[key].style.display = key === target ? 'block' : 'none';
         });
 
-        // Kembalikan teks badge default untuk tab server-side
         document.getElementById('resultBadge').textContent = 'Auto-hapus server aktif';
         hideMessage();
         hideResultCard();
@@ -43,6 +44,7 @@ initConvertTool();
 initMergeTool();
 initOrganizeTool();
 initCompressTool();
+initSecurityTool();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

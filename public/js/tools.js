@@ -26,17 +26,17 @@ function bindDropzone(labelEl, inputEl, onFilesDropped) {
     });
 }
 
-function sendXhrForm({ url, formData, onProgress, onSuccess, onError }) {
+export function sendXhrForm({ url, formData, onProgress, onSuccess, onError }) {
     const xhr = new XMLHttpRequest();
     xhr.upload.addEventListener('progress', (e) => {
-        if (e.lengthComputable) {
+        if (e.lengthComputable && onProgress) {
             onProgress(Math.round((e.loaded / e.total) * 100), 'Mengunggah...');
         }
     });
 
     xhr.onload = async () => {
         if (xhr.status === 200) {
-            onProgress(100, 'Selesai!');
+            if (onProgress) onProgress(100, 'Selesai!');
             const disp = xhr.getResponseHeader('Content-Disposition');
             let filename = 'hasil.pdf';
             if (disp) {
@@ -153,6 +153,7 @@ export function initConvertTool() {
                 progressStat.textContent = pct === 100 ? 'Mengonversi di LibreOffice...' : label;
             },
             onSuccess: (blob, filename) => {
+                document.getElementById('resultBadge').textContent = 'Auto-hapus server aktif';
                 showResultCard({
                     title: 'Konversi Berhasil',
                     meta: `${filename} • Ukuran PDF: ${formatFileSize(blob.size)}`,
@@ -185,37 +186,81 @@ export function initMergeTool() {
     const btnText = document.getElementById('mergeBtnText');
     const spinner = document.getElementById('mergeLoadingSpinner');
     const fileListEl = document.getElementById('mergeFileList');
+    const reorderHint = document.getElementById('mergeReorderHint');
     const progressBox = document.getElementById('mergeProgressContainer');
     const progressFill = document.getElementById('mergeProgressBarFill');
     const progressPct = document.getElementById('mergeProgressPercentage');
     const progressStat = document.getElementById('mergeProgressStatus');
 
     let selectedFiles = [];
+    let draggedMergeIndex = null;
 
     const renderList = () => {
         if (selectedFiles.length > 0) {
             fileText.textContent = `${selectedFiles.length} file PDF siap digabung`;
             submitBtn.disabled = selectedFiles.length < 2;
+            reorderHint.style.display = selectedFiles.length >= 2 ? 'block' : 'none';
         } else {
             fileText.textContent = 'Pilih beberapa file PDF';
             submitBtn.disabled = true;
+            reorderHint.style.display = 'none';
         }
 
-        fileListEl.innerHTML = selectedFiles.map((file, idx) => `
-            <div class="merge-file-item">
+        fileListEl.innerHTML = '';
+        selectedFiles.forEach((file, idx) => {
+            const item = document.createElement('div');
+            item.className = 'merge-file-item';
+            item.draggable = true;
+
+            item.addEventListener('dragstart', (e) => {
+                draggedMergeIndex = idx;
+                item.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+            item.addEventListener('dragend', () => {
+                item.classList.remove('dragging');
+                draggedMergeIndex = null;
+            });
+            item.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+            item.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (draggedMergeIndex === null || draggedMergeIndex === idx) return;
+                const moved = selectedFiles.splice(draggedMergeIndex, 1)[0];
+                selectedFiles.splice(idx, 0, moved);
+                renderList();
+            });
+
+            item.innerHTML = `
+                <span class="drag-handle" title="Geser urutan">⋮⋮</span>
                 <span class="merge-file-name">${idx + 1}. ${escapeHtml(file.name)}</span>
                 <span class="merge-file-size">${formatFileSize(file.size)}</span>
-                <button type="button" class="merge-file-remove" data-index="${idx}">×</button>
-            </div>
-        `).join('');
+                <div class="merge-order-btns">
+                    <button type="button" class="order-btn up" ${idx === 0 ? 'disabled' : ''} title="Naikkan">▲</button>
+                    <button type="button" class="order-btn down" ${idx === selectedFiles.length - 1 ? 'disabled' : ''} title="Turunkan">▼</button>
+                </div>
+                <button type="button" class="merge-file-remove" title="Hapus">×</button>
+            `;
 
-        fileListEl.querySelectorAll('.merge-file-remove').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const idx = parseInt(e.target.getAttribute('data-index'), 10);
+            item.querySelector('.up').addEventListener('click', () => {
+                if (idx === 0) return;
+                [selectedFiles[idx - 1], selectedFiles[idx]] = [selectedFiles[idx], selectedFiles[idx - 1]];
+                renderList();
+            });
+            item.querySelector('.down').addEventListener('click', () => {
+                if (idx === selectedFiles.length - 1) return;
+                [selectedFiles[idx + 1], selectedFiles[idx]] = [selectedFiles[idx], selectedFiles[idx + 1]];
+                renderList();
+            });
+            item.querySelector('.merge-file-remove').addEventListener('click', () => {
                 selectedFiles.splice(idx, 1);
                 fileInput.value = '';
                 renderList();
             });
+
+            fileListEl.appendChild(item);
         });
     };
 
@@ -261,6 +306,7 @@ export function initMergeTool() {
                 progressStat.textContent = pct === 100 ? 'Menyusun halaman PDF...' : label;
             },
             onSuccess: (blob, filename) => {
+                document.getElementById('resultBadge').textContent = 'Auto-hapus server aktif';
                 showResultCard({
                     title: 'Penggabungan PDF Berhasil',
                     meta: `${selectedFiles.length} dokumen digabung • Ukuran akhir: ${formatFileSize(blob.size)}`,
@@ -358,6 +404,7 @@ export function initCompressTool() {
             onSuccess: (blob, filename) => {
                 const savedBytes = Math.max(0, originalSize - blob.size);
                 const savedPct = originalSize > 0 ? Math.round((savedBytes / originalSize) * 100) : 0;
+                document.getElementById('resultBadge').textContent = 'Auto-hapus server aktif';
                 showResultCard({
                     title: 'Kompresi PDF Selesai',
                     meta: `${formatFileSize(originalSize)} → ${formatFileSize(blob.size)} (Hemat ${savedPct}%)`,

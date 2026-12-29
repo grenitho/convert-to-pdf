@@ -15,7 +15,7 @@
 
 <body>
     <div id="offlineIndicator" class="offline-indicator">
-        ⚠️ Anda sedang offline. Fitur Organize tetap dapat dipakai secara lokal.
+        ⚠️ Anda sedang offline. Fitur Organize & Watermark tetap dapat dipakai secara lokal.
     </div>
 
     <main class="container">
@@ -32,11 +32,11 @@
 
         <header>
             <h1>Convert to PDF</h1>
-            <p>Konversi dokumen Office, gabungkan, atur halaman, dan kompres PDF secara aman</p>
+            <p>Konversi dokumen Office, gabungkan, atur halaman, kompres, dan amankan PDF</p>
         </header>
 
-        <!-- Segmented Pill Navigation (4 Tab) -->
-        <nav class="tabs-container" role="tablist">
+        <!-- Segmented Pill Navigation (5 Tab) -->
+        <nav class="tabs-container five-tabs" role="tablist">
             <button type="button" class="tab-btn active" data-target="convert">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>Convert</span>
@@ -52,6 +52,10 @@
             <button type="button" class="tab-btn" data-target="compress">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 <span>Compress</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="security">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Security</span>
             </button>
         </nav>
 
@@ -107,7 +111,7 @@
             </form>
         </section>
 
-        <!-- ==================== TAB 2: MERGE PDF ==================== -->
+        <!-- ==================== TAB 2: MERGE PDF (WITH DRAG-TO-REORDER) ==================== -->
         <section id="mergeSection" class="upload-section" style="display: none;">
             <form id="mergeForm" enctype="multipart/form-data">
                 <div class="input-group">
@@ -119,10 +123,13 @@
                         <span id="mergeFileText" class="dropzone-title">Pilih beberapa file PDF</span>
                         <span class="drag-hint">Minimal 2 file, maksimal 10 file (40MB/file)</span>
                         <div class="format-badges">
-                            <span>PDF ONLY</span><span>MULTI-UPLOAD</span>
+                            <span>PDF ONLY</span><span>DRAG-TO-REORDER</span>
                         </div>
                     </label>
 
+                    <p id="mergeReorderHint" class="organize-hint" style="display:none; margin-top:12px; margin-bottom:4px;">
+                        Tip: Geser (drag) item atau gunakan tombol ▲▼ untuk mengatur urutan penggabungan PDF.
+                    </p>
                     <div id="mergeFileList" class="merge-file-list"></div>
                 </div>
 
@@ -143,7 +150,7 @@
             </form>
         </section>
 
-        <!-- ==================== TAB 3: ORGANIZE PDF (SPLIT / REORDER / ROTATE / DELETE) ==================== -->
+        <!-- ==================== TAB 3: ORGANIZE PDF ==================== -->
         <section id="organizeSection" class="upload-section" style="display: none;">
             <div class="input-group">
                 <input type="file" id="organizeFileInput" accept=".pdf">
@@ -158,7 +165,6 @@
                     </div>
                 </label>
 
-                <!-- Workspace Organize (Muncul setelah PDF dipilih) -->
                 <div id="organizeWorkspace" class="organize-workspace" style="display: none;">
                     <div class="organize-toolbar">
                         <div class="organize-file-meta">
@@ -168,16 +174,14 @@
                         <button type="button" id="organizeResetBtn" class="ghost-btn">Ganti File</button>
                     </div>
 
-                    <!-- Filter / Split Cepat -->
                     <div class="split-bar">
                         <input type="text" id="pageRangeInput" class="range-input" placeholder="Pilih rentang halaman (contoh: 1-3, 5) lalu klik Terapkan...">
                         <button type="button" id="applyRangeBtn" class="secondary-btn">Pilih Halaman</button>
                         <button type="button" id="selectAllPagesBtn" class="ghost-btn">Semua</button>
                     </div>
 
-                    <p class="organize-hint">Tip: Geser (drag) kartu halaman untuk mengubah urutan, klik ↻ untuk memutar, atau klik ikon sampah untuk menghapus.</p>
+                    <p class="organize-hint">Tip: Geser (drag) kartu halaman untuk mengubah urutan, klik ↻ untuk memutar, atau klik ikon silang untuk menghapus.</p>
 
-                    <!-- Grid Thumbnail Halaman -->
                     <div id="pagesGrid" class="pages-grid"></div>
                 </div>
             </div>
@@ -234,6 +238,84 @@
                     </div>
                 </div>
             </form>
+        </section>
+
+        <!-- ==================== TAB 5: SECURITY (WATERMARK & PASSWORD) ==================== -->
+        <section id="securitySection" class="upload-section" style="display: none;">
+            <div class="input-group">
+                <input type="file" id="securityFileInput" accept=".pdf">
+                <label for="securityFileInput" id="securityFileLabel" class="dropzone">
+                    <div class="dropzone-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <span id="securityFileText" class="dropzone-title">Pilih file PDF untuk Watermark atau Password</span>
+                    <span class="drag-hint">Cap teks watermark instan di browser atau kunci/buka password PDF</span>
+                    <div class="format-badges">
+                        <span>WATERMARK</span><span>PROTECT PASSWORD</span><span>UNLOCK PDF</span>
+                    </div>
+                </label>
+
+                <div id="securityFilePreview" class="file-preview">
+                    <div class="file-preview-header">
+                        <span class="file-preview-title">File PDF Terpilih</span>
+                        <button type="button" id="securityRemoveFileBtn" class="file-preview-remove" aria-label="Hapus file">×</button>
+                    </div>
+                    <div class="file-preview-details">
+                        <span id="securityPreviewName" class="file-preview-name"></span>
+                        <div class="file-preview-meta">
+                            <span class="meta-pill">PDF Document</span>
+                            <span id="securityPreviewSize" class="meta-pill"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Mode Security -->
+                <div class="security-options">
+                    <div class="mode-pills">
+                        <button type="button" class="mode-pill active" data-sec-mode="watermark">Cap Watermark</button>
+                        <button type="button" class="mode-pill" data-sec-mode="protect">Kunci Password</button>
+                        <button type="button" class="mode-pill" data-sec-mode="unlock">Buka Password</button>
+                    </div>
+
+                    <!-- Form Watermark -->
+                    <div id="watermarkFields" class="option-panel">
+                        <div class="field-row">
+                            <label class="field-label">Teks Watermark</label>
+                            <input type="text" id="watermarkText" class="range-input" value="CONFIDENTIAL" placeholder="Contoh: LUNAS, RAHASIA, DRAFT">
+                        </div>
+                        <div class="field-grid-2">
+                            <div>
+                                <label class="field-label">Posisi Cap</label>
+                                <select id="watermarkPosition" class="range-input">
+                                    <option value="diagonal">Diagonal Tengah</option>
+                                    <option value="footer">Footer Bawah</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label">Warna & Transparansi</label>
+                                <select id="watermarkColor" class="range-input">
+                                    <option value="gray">Abu-abu (Netral)</option>
+                                    <option value="red">Merah (Penting/Lunas)</option>
+                                    <option value="blue">Biru (Resmi)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Password (Protect / Unlock) -->
+                    <div id="passwordFields" class="option-panel" style="display: none;">
+                        <div class="field-row">
+                            <label id="passwordFieldLabel" class="field-label">Buat Password Baru (AES-256)</label>
+                            <input type="password" id="pdfPasswordInput" class="range-input" placeholder="Masukkan password PDF...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="securitySubmitBtn" class="primary-btn" disabled>
+                <span id="securityBtnText">Terapkan Watermark</span>
+                <span id="securityLoadingSpinner" class="spinner" style="display: none;"></span>
+            </button>
         </section>
 
         <!-- Result Card -->
