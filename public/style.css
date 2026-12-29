@@ -1,61 +1,63 @@
 ﻿:root {
-    --bg-color: #f8fafc;
-    --bg-gradient: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%);
+    --bg-color: #e2e8f0;
+    --bg-gradient: radial-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
     --text-color: #0f172a;
     --container-bg: #ffffff;
     --header-color: #0f172a;
-    --subheader-color: #64748b;
-    --border-color: #e2e8f0;
-    --input-bg: #f8fafc;
+    --subheader-color: #475569;
+    --border-color: #cbd5e1;
+    --border-strong: #94a3b8;
+    --input-bg: #f1f5f9;
     --input-hover-bg: #eef2ff;
-    --input-hover-border: #6366f1;
-    --pill-bg: #f1f5f9;
+    --input-hover-border: #4f46e5;
+    --pill-bg: #e2e8f0;
     --pill-active-bg: #ffffff;
     --btn-bg: #4f46e5;
     --btn-hover-bg: #4338ca;
-    --btn-disabled-bg: #cbd5e1;
-    --badge-bg: #e2e8f0;
-    --badge-text: #475569;
+    --btn-disabled-bg: #94a3b8;
+    --badge-bg: #ffffff;
+    --badge-text: #334155;
     --error-bg: #fef2f2;
     --error-color: #dc2626;
-    --error-border: #fecaca;
+    --error-border: #fca5a5;
     --success-bg: #ecfdf5;
-    --success-color: #059669;
-    --success-border: #a7f3d0;
+    --success-color: #047857;
+    --success-border: #6ee7b7;
     --info-bg: #eff6ff;
-    --info-color: #2563eb;
-    --info-border: #bfdbfe;
-    --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --info-color: #1d4ed8;
+    --info-border: #93c5fd;
+    --shadow-card: 0 18px 40px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
 }
 
 [data-theme="dark"] {
-    --bg-color: #090d16;
-    --bg-gradient: radial-gradient(circle at top left, #1e1b4b 0%, #090d16 45%);
-    --text-color: #f1f5f9;
+    --bg-color: #060911;
+    --bg-gradient: radial-gradient(#1e293b 1px, transparent 1px), linear-gradient(180deg, #060911 0%, #0b1120 100%);
+    --text-color: #f8fafc;
     --container-bg: #111827;
-    --header-color: #f8fafc;
+    --header-color: #ffffff;
     --subheader-color: #94a3b8;
-    --border-color: #1e293b;
-    --input-bg: #0f172a;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --input-bg: #0b1120;
     --input-hover-bg: #1e1b4b;
     --input-hover-border: #818cf8;
-    --pill-bg: #0f172a;
+    --pill-bg: #090d16;
     --pill-active-bg: #1e293b;
     --btn-bg: #6366f1;
     --btn-hover-bg: #4f46e5;
     --btn-disabled-bg: #334155;
     --badge-bg: #1e293b;
-    --badge-text: #94a3b8;
+    --badge-text: #cbd5e1;
     --error-bg: #450a0a;
     --error-color: #f87171;
-    --error-border: #7f1d1d;
+    --error-border: #991b1b;
     --success-bg: #064e3b;
     --success-color: #34d399;
-    --success-border: #065f46;
+    --success-border: #059669;
     --info-bg: #172554;
     --info-color: #60a5fa;
-    --info-border: #1e3a8a;
-    --shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    --info-border: #1d4ed8;
+    --shadow-card: 0 24px 48px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 * {
@@ -1068,3 +1070,71 @@ header p {
 
 #pdfImgFileInput { display: none !important; }
 
+
+/* =========================================
+   19. High-Contrast Borders & Bento Elevation
+   ========================================= */
+body {
+    background-size: 20px 20px, 100% 100%;
+}
+
+.container {
+    border: 1.5px solid var(--border-color);
+    border-top: 4px solid var(--btn-bg);
+}
+
+.tabs-container,
+.mode-pills {
+    border: 1.5px solid var(--border-color);
+}
+
+.tab-btn.active,
+.mode-pill.active {
+    border: 1.5px solid var(--btn-bg);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.16);
+}
+
+.dropzone {
+    border: 2px dashed var(--border-strong);
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.dropzone:hover,
+.dropzone.drag-over {
+    border-style: solid;
+    border-color: var(--input-hover-border);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+.dropzone:hover .dropzone-icon {
+    transform: scale(1.06);
+    border-color: var(--btn-bg);
+}
+
+.dropzone-icon {
+    border: 1.5px solid var(--border-color);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.format-badges span {
+    border: 1px solid var(--border-color);
+}
+
+.file-preview,
+.security-options,
+.organize-workspace,
+.merge-file-item,
+.history-item,
+.page-card {
+    border: 1.5px solid var(--border-color);
+}
+
+.range-input {
+    border: 1.5px solid var(--border-color);
+}
+
+.primary-btn:not(:disabled) {
+    background: linear-gradient(135deg, var(--btn-bg) 0%, var(--btn-hover-bg) 100%);
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
+}
