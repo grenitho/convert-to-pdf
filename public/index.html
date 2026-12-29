@@ -15,7 +15,7 @@
 
 <body>
     <div id="offlineIndicator" class="offline-indicator">
-        ⚠️ Anda sedang offline. Koneksi internet diperlukan untuk memproses file.
+        ⚠️ Anda sedang offline. Fitur Organize tetap dapat dipakai secara lokal.
     </div>
 
     <main class="container">
@@ -32,21 +32,25 @@
 
         <header>
             <h1>Convert to PDF</h1>
-            <p>Konversi dokumen Office, gabungkan, dan kompres PDF secara cepat & aman</p>
+            <p>Konversi dokumen Office, gabungkan, atur halaman, dan kompres PDF secara aman</p>
         </header>
 
-        <!-- Segmented Pill Navigation -->
+        <!-- Segmented Pill Navigation (4 Tab) -->
         <nav class="tabs-container" role="tablist">
             <button type="button" class="tab-btn active" data-target="convert">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>Convert</span>
             </button>
             <button type="button" class="tab-btn" data-target="merge">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
                 <span>Merge</span>
             </button>
+            <button type="button" class="tab-btn" data-target="organize">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Organize</span>
+            </button>
             <button type="button" class="tab-btn" data-target="compress">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 <span>Compress</span>
             </button>
         </nav>
@@ -69,7 +73,6 @@
                         </div>
                     </label>
 
-                    <!-- File Preview Card -->
                     <div id="filePreview" class="file-preview">
                         <div class="file-preview-header">
                             <span class="file-preview-title">File Terpilih</span>
@@ -140,7 +143,52 @@
             </form>
         </section>
 
-        <!-- ==================== TAB 3: COMPRESS PDF ==================== -->
+        <!-- ==================== TAB 3: ORGANIZE PDF (SPLIT / REORDER / ROTATE / DELETE) ==================== -->
+        <section id="organizeSection" class="upload-section" style="display: none;">
+            <div class="input-group">
+                <input type="file" id="organizeFileInput" accept=".pdf">
+                <label for="organizeFileInput" id="organizeFileLabel" class="dropzone">
+                    <div class="dropzone-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    </div>
+                    <span id="organizeFileText" class="dropzone-title">Pilih file PDF untuk diatur halamannya</span>
+                    <span class="drag-hint">Split, geser urutan, putar 90°, atau hapus halaman (100% lokal di browser)</span>
+                    <div class="format-badges">
+                        <span>SPLIT / EXTRACT</span><span>REORDER</span><span>ROTATE</span><span>DELETE</span>
+                    </div>
+                </label>
+
+                <!-- Workspace Organize (Muncul setelah PDF dipilih) -->
+                <div id="organizeWorkspace" class="organize-workspace" style="display: none;">
+                    <div class="organize-toolbar">
+                        <div class="organize-file-meta">
+                            <strong id="organizeDocName">dokumen.pdf</strong>
+                            <span id="organizePageCount" class="meta-pill">0 Halaman</span>
+                        </div>
+                        <button type="button" id="organizeResetBtn" class="ghost-btn">Ganti File</button>
+                    </div>
+
+                    <!-- Filter / Split Cepat -->
+                    <div class="split-bar">
+                        <input type="text" id="pageRangeInput" class="range-input" placeholder="Pilih rentang halaman (contoh: 1-3, 5) lalu klik Terapkan...">
+                        <button type="button" id="applyRangeBtn" class="secondary-btn">Pilih Halaman</button>
+                        <button type="button" id="selectAllPagesBtn" class="ghost-btn">Semua</button>
+                    </div>
+
+                    <p class="organize-hint">Tip: Geser (drag) kartu halaman untuk mengubah urutan, klik ↻ untuk memutar, atau klik ikon sampah untuk menghapus.</p>
+
+                    <!-- Grid Thumbnail Halaman -->
+                    <div id="pagesGrid" class="pages-grid"></div>
+                </div>
+            </div>
+
+            <button type="button" id="organizeSaveBtn" class="primary-btn" disabled>
+                <span id="organizeBtnText">Simpan & Download PDF Baru</span>
+                <span id="organizeLoadingSpinner" class="spinner" style="display: none;"></span>
+            </button>
+        </section>
+
+        <!-- ==================== TAB 4: COMPRESS PDF ==================== -->
         <section id="compressSection" class="upload-section" style="display: none;">
             <form id="compressForm" enctype="multipart/form-data">
                 <div class="input-group">
@@ -188,7 +236,7 @@
             </form>
         </section>
 
-        <!-- Result Card (Muncul saat proses berhasil) -->
+        <!-- Result Card -->
         <section id="resultCard" class="result-card" style="display: none;">
             <div class="result-card-header">
                 <div class="result-icon">✓</div>
@@ -199,7 +247,7 @@
             </div>
             <div class="result-actions">
                 <button type="button" id="reDownloadBtn" class="secondary-btn">Download Ulang</button>
-                <span class="cleanup-pill">Auto-hapus server aktif</span>
+                <span id="resultBadge" class="cleanup-pill">Auto-hapus server aktif</span>
             </div>
         </section>
 

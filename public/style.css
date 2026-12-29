@@ -745,3 +745,199 @@ header p {
         padding: 28px 14px;
     }
 }
+
+/* =========================================
+   17. Organize PDF Grid & Toolbar (Fase 2)
+   ========================================= */
+#organizeFileInput {
+    display: none !important;
+}
+
+.tabs-container {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.organize-workspace {
+    margin-top: 16px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    animation: fadeIn 0.25s ease;
+}
+
+.organize-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.organize-file-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--header-color);
+}
+
+.split-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.range-input {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--container-bg);
+    color: var(--text-color);
+    outline: none;
+}
+
+.range-input:focus {
+    border-color: var(--btn-bg);
+}
+
+.ghost-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--subheader-color);
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.ghost-btn:hover {
+    color: var(--header-color);
+    border-color: var(--input-hover-border);
+}
+
+.organize-hint {
+    font-size: 11px;
+    color: var(--subheader-color);
+    margin-bottom: 14px;
+}
+
+.pages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.page-card {
+    background-color: var(--container-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    transition: all 0.2s ease;
+    position: relative;
+    user-select: none;
+}
+
+.page-card:hover {
+    border-color: var(--input-hover-border);
+    transform: translateY(-2px);
+}
+
+.page-card.dragging {
+    opacity: 0.45;
+    border-style: dashed;
+}
+
+.page-card.excluded {
+    opacity: 0.35;
+    filter: grayscale(100%);
+}
+
+.page-thumb-wrapper {
+    width: 100%;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--pill-bg);
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.page-thumb-wrapper canvas {
+    max-width: 100%;
+    max-height: 100%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.page-card-footer {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+}
+
+.page-number-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--subheader-color);
+}
+
+.page-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.page-action-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.page-action-btn:hover {
+    border-color: var(--btn-bg);
+    color: var(--btn-bg);
+}
+
+.page-action-btn.delete:hover {
+    border-color: var(--error-color);
+    background-color: var(--error-bg);
+    color: var(--error-color);
+}
+
+@media (max-width: 600px) {
+    .tabs-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .split-bar {
+        flex-wrap: wrap;
+    }
+    .pages-grid {
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    }
+}

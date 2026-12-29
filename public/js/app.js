@@ -1,8 +1,8 @@
 ﻿import { initThemeAndStatus, initResultCardDownload, hideMessage, hideResultCard, stopDeleteTimer } from './ui.js';
 import { initHistory } from './history.js';
 import { initConvertTool, initMergeTool, initCompressTool } from './tools.js';
+import { initOrganizeTool } from './organizer.js';
 
-// Prevent default browser drag behavior globally
 ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
     document.body.addEventListener(evt, (e) => {
         e.preventDefault();
@@ -10,11 +10,11 @@ import { initConvertTool, initMergeTool, initCompressTool } from './tools.js';
     }, false);
 });
 
-// Tab Navigation
 const tabBtns = document.querySelectorAll('.tab-btn');
 const sections = {
     convert: document.getElementById('convertSection'),
     merge: document.getElementById('mergeSection'),
+    organize: document.getElementById('organizeSection'),
     compress: document.getElementById('compressSection')
 };
 
@@ -28,21 +28,22 @@ tabBtns.forEach(btn => {
             sections[key].style.display = key === target ? 'block' : 'none';
         });
 
+        // Kembalikan teks badge default untuk tab server-side
+        document.getElementById('resultBadge').textContent = 'Auto-hapus server aktif';
         hideMessage();
         hideResultCard();
         stopDeleteTimer();
     });
 });
 
-// Initialize Modules
 initThemeAndStatus();
 initResultCardDownload();
 initHistory();
 initConvertTool();
 initMergeTool();
+initOrganizeTool();
 initCompressTool();
 
-// PWA Service Worker
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});

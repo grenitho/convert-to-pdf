@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'convert-to-pdf-v3';
+﻿const CACHE_NAME = 'convert-to-pdf-v4';
 const STATIC_ASSETS = [
     '/',
     '/index.html',
@@ -7,7 +7,8 @@ const STATIC_ASSETS = [
     '/js/app.js',
     '/js/ui.js',
     '/js/history.js',
-    '/js/tools.js'
+    '/js/tools.js',
+    '/js/organizer.js'
 ];
 
 self.addEventListener('install', (event) => {
