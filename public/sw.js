@@ -10,7 +10,7 @@ const ASSETS_TO_CACHE = [
     '/js/ui.js',
     '/js/history.js',
     '/js/tools.js',
-    '/js/organize.js',
+    '/js/organizer.js',
     '/js/security.js'
 ];
 
@@ -88,3 +88,4 @@ self.addEventListener('fetch', (event) => {
             .catch(() => caches.match(event.request))
     );
 });
+

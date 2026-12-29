@@ -21,6 +21,7 @@ export function initOrganizeTool() {
     const docNameEl = document.getElementById('organizeDocName');
     const pageCountEl = document.getElementById('organizePageCount');
     const pagesGrid = document.getElementById('pagesGrid');
+    if (pagesGrid) enableTouchPageReorder(pagesGrid, () => pagesState, () => renderPagesGrid());
     const saveBtn = document.getElementById('organizeSaveBtn');
     const btnText = document.getElementById('organizeBtnText');
     const spinner = document.getElementById('organizeLoadingSpinner');
@@ -281,5 +282,52 @@ export function initOrganizeTool() {
             btnText.textContent = 'Simpan & Download PDF Baru';
             spinner.style.display = 'none';
         }
+    });
+}
+
+// Mobile Touch Reorder Helper untuk Kartu Halaman
+function enableTouchPageReorder(gridEl, getPagesState, onReordered) {
+    let touchDragIdx = null;
+    let touchDragCard = null;
+
+    gridEl.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const card = e.target.closest('.page-card');
+        if (!card) return;
+        touchDragCard = card;
+        touchDragIdx = parseInt(card.dataset.index, 10);
+        card.classList.add('dragging');
+    }, { passive: true });
+
+    gridEl.addEventListener('touchmove', (e) => {
+        if (!touchDragCard) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+        const overCard = targetEl ? targetEl.closest('.page-card') : null;
+        if (overCard && overCard !== touchDragCard && gridEl.contains(overCard)) {
+            const cards = Array.from(gridEl.children);
+            const fromIdx = cards.indexOf(touchDragCard);
+            const toIdx = cards.indexOf(overCard);
+            if (fromIdx < toIdx) {
+                gridEl.insertBefore(touchDragCard, overCard.nextSibling);
+            } else {
+                gridEl.insertBefore(touchDragCard, overCard);
+            }
+        }
+    }, { passive: false });
+
+    gridEl.addEventListener('touchend', () => {
+        if (!touchDragCard) return;
+        touchDragCard.classList.remove('dragging');
+        const newOrder = Array.from(gridEl.children).map(c => parseInt(c.dataset.index, 10));
+        const state = getPagesState();
+        const reordered = newOrder.map(i => state[i]).filter(Boolean);
+        if (reordered.length === state.length && touchDragIdx !== null) {
+            state.splice(0, state.length, ...reordered);
+            onReordered();
+        }
+        touchDragCard = null;
+        touchDragIdx = null;
     });
 }

@@ -1,7 +1,7 @@
 ﻿import { initTheme, initOfflineIndicator, showMessage } from './ui.js';
 import { initHistory } from './history.js';
 import { initConvertTool, initMergeTool, initCompressTool } from './tools.js';
-import { initOrganizeTool } from './organize.js';
+import { initOrganizeTool } from './organizer.js';
 import { initSecurityTool } from './security.js';
 
 function initTabs() {
@@ -125,3 +125,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
