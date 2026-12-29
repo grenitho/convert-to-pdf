@@ -1,191 +1,209 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Convert to PDF</title>
+    <title>Convert to PDF — Private Document Studio</title>
     <link rel="stylesheet" href="style.css">
-    <!-- PWA Meta Tags -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#3498db">
-
-    <!-- iOS Safari Support -->
+    <meta name="theme-color" content="#4f46e5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ConvertPDF">
-    <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 
 <body>
     <div id="offlineIndicator" class="offline-indicator">
-        ⚠️ You are offline. Some features may not be available.
+        ⚠️ Anda sedang offline. Koneksi internet diperlukan untuk memproses file.
     </div>
-    <main class="container">
-        <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">🌙</button>
-        <header>
-            <h1>Convert to PDF</h1>
-            <p>Convert Office Files and Images to PDF privately and securely</p>
-        </header>
 
-        <!-- Tab Navigation -->
-        <div class="tabs-container">
-            <button type="button" class="tab-btn active" data-target="convert">Convert</button>
-            <button type="button" class="tab-btn" data-target="merge">Merge PDF</button>
-            <button type="button" class="tab-btn" data-target="compress">Compress PDF</button>
+    <main class="container">
+        <div class="top-bar">
+            <div class="brand-badge">
+                <span class="status-dot"></span>
+                <span>Self-Hosted • Private</span>
+            </div>
+            <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode" title="Ganti Tema">
+                <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </button>
         </div>
 
-        <!-- Convert Section -->
+        <header>
+            <h1>Convert to PDF</h1>
+            <p>Konversi dokumen Office, gabungkan, dan kompres PDF secara cepat & aman</p>
+        </header>
+
+        <!-- Segmented Pill Navigation -->
+        <nav class="tabs-container" role="tablist">
+            <button type="button" class="tab-btn active" data-target="convert">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Convert</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="merge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+                <span>Merge</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="compress">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span>Compress</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: CONVERT ==================== -->
         <section id="convertSection" class="upload-section">
             <form id="uploadForm" enctype="multipart/form-data">
                 <div class="input-group">
-                    <!-- Accept attribute dibatasi hanya untuk ekstensi yang kita izini di backend -->
                     <input type="file" id="fileInput" name="file"
                         accept=".doc,.docx,.odt,.rtf,.txt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.jpg,.jpeg,.png,.bmp,.gif"
                         required>
-                    <label for="fileInput" id="fileLabel">
-                        <span id="fileText">Choose File (Max 40MB)</span>
-                        <span class="drag-hint">or drag & drop file here</span>
+                    <label for="fileInput" id="fileLabel" class="dropzone">
+                        <div class="dropzone-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <span id="fileText" class="dropzone-title">Pilih atau jatuhkan file di sini</span>
+                        <span class="drag-hint">Maksimal ukuran file 40MB</span>
+                        <div class="format-badges">
+                            <span>DOCX</span><span>XLSX</span><span>PPTX</span><span>JPG/PNG</span><span>TXT/CSV</span>
+                        </div>
                     </label>
 
-                    <!-- File Preview Container -->
+                    <!-- File Preview Card -->
                     <div id="filePreview" class="file-preview">
                         <div class="file-preview-header">
-                            <span class="file-preview-title">File Selected</span>
-                            <button type="button" id="removeFileBtn" class="file-preview-remove"
-                                aria-label="Remove file">×</button>
+                            <span class="file-preview-title">File Terpilih</span>
+                            <button type="button" id="removeFileBtn" class="file-preview-remove" aria-label="Hapus file">×</button>
                         </div>
                         <div class="file-preview-details">
                             <span id="previewName" class="file-preview-name"></span>
                             <div class="file-preview-meta">
-                                <span class="file-preview-meta-item">
-                                    <span>📄</span>
-                                    <span id="previewType"></span>
-                                </span>
-                                <span class="file-preview-meta-item">
-                                    <span></span>
-                                    <span id="previewSize"></span>
-                                </span>
+                                <span id="previewType" class="meta-pill"></span>
+                                <span id="previewSize" class="meta-pill"></span>
                             </div>
                         </div>
-                        <!-- Image preview (hanya muncul untuk file gambar) -->
                         <img id="previewImage" class="file-preview-image" style="display: none;" alt="Preview">
                     </div>
                 </div>
 
-                <button type="submit" id="submitBtn" disabled>
-                    <span id="btnText">Convert to PDF</span>
+                <button type="submit" id="submitBtn" class="primary-btn" disabled>
+                    <span id="btnText">Convert ke PDF</span>
                     <span id="loadingSpinner" class="spinner" style="display: none;"></span>
                 </button>
 
-                <!-- Progress Bar -->
                 <div id="progressContainer" class="progress-container">
                     <div class="progress-header">
-                        <span class="progress-label">Converting...</span>
+                        <span id="progressStatus" class="progress-status">Mengunggah...</span>
                         <span id="progressPercentage" class="progress-percentage">0%</span>
                     </div>
                     <div class="progress-bar-wrapper">
                         <div id="progressBarFill" class="progress-bar-fill"></div>
                     </div>
-                    <div class="progress-details">
-                        <span id="progressStatus" class="progress-status">Preparing...</span>
-                        <span id="progressSize" class="progress-size"></span>
-                    </div>
+                    <span id="progressSize" class="progress-size" style="display:none;"></span>
                 </div>
             </form>
         </section>
 
-        <!-- Merge PDF Section -->
+        <!-- ==================== TAB 2: MERGE PDF ==================== -->
         <section id="mergeSection" class="upload-section" style="display: none;">
             <form id="mergeForm" enctype="multipart/form-data">
                 <div class="input-group">
-                    <!-- Accept hanya PDF, multiple files, name="files" sesuai multer array -->
-                    <input type="file" id="mergeFileInput" name="files" multiple accept=".pdf" required>
-                    <label for="mergeFileInput" id="mergeFileLabel">
-                        <span id="mergeFileText">Choose PDF Files (Max 10 files, 40MB each)</span>
-                        <span class="drag-hint">or drag & drop PDF files here</span>
+                    <input type="file" id="mergeFileInput" name="files" multiple accept=".pdf">
+                    <label for="mergeFileInput" id="mergeFileLabel" class="dropzone">
+                        <div class="dropzone-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                        </div>
+                        <span id="mergeFileText" class="dropzone-title">Pilih beberapa file PDF</span>
+                        <span class="drag-hint">Minimal 2 file, maksimal 10 file (40MB/file)</span>
+                        <div class="format-badges">
+                            <span>PDF ONLY</span><span>MULTI-UPLOAD</span>
+                        </div>
                     </label>
 
-                    <!-- Merge File List Preview -->
                     <div id="mergeFileList" class="merge-file-list"></div>
                 </div>
 
-                <button type="submit" id="mergeSubmitBtn" disabled>
-                    <span id="mergeBtnText">Merge PDFs</span>
+                <button type="submit" id="mergeSubmitBtn" class="primary-btn" disabled>
+                    <span id="mergeBtnText">Gabungkan PDF</span>
                     <span id="mergeLoadingSpinner" class="spinner" style="display: none;"></span>
                 </button>
 
-                <!-- Merge Progress Bar -->
                 <div id="mergeProgressContainer" class="progress-container">
                     <div class="progress-header">
-                        <span class="progress-label">Merging...</span>
+                        <span id="mergeProgressStatus" class="progress-status">Menggabungkan...</span>
                         <span id="mergeProgressPercentage" class="progress-percentage">0%</span>
                     </div>
                     <div class="progress-bar-wrapper">
                         <div id="mergeProgressBarFill" class="progress-bar-fill"></div>
                     </div>
-                    <div class="progress-details">
-                        <span id="mergeProgressStatus" class="progress-status">Preparing...</span>
-                    </div>
                 </div>
             </form>
         </section>
 
-        <!-- Compress PDF Section -->
+        <!-- ==================== TAB 3: COMPRESS PDF ==================== -->
         <section id="compressSection" class="upload-section" style="display: none;">
             <form id="compressForm" enctype="multipart/form-data">
                 <div class="input-group">
-                    <!-- Input khusus PDF -->
                     <input type="file" id="compressFileInput" name="file" accept=".pdf" required>
-                    <label for="compressFileInput" id="compressFileLabel">
-                        <span id="compressFileText">Choose PDF File (Max 40MB)</span>
-                        <span class="drag-hint">or drag & drop PDF file here</span>
+                    <label for="compressFileInput" id="compressFileLabel" class="dropzone">
+                        <div class="dropzone-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                        </div>
+                        <span id="compressFileText" class="dropzone-title">Pilih file PDF untuk dikompres</span>
+                        <span class="drag-hint">Optimasi 150 DPI standar dokumen (Maks 40MB)</span>
+                        <div class="format-badges">
+                            <span>PDF</span><span>GHOSTSCRIPT ENGINE</span>
+                        </div>
                     </label>
 
-                    <!-- Compress File Preview Container -->
                     <div id="compressFilePreview" class="file-preview">
                         <div class="file-preview-header">
-                            <span class="file-preview-title">File Selected</span>
-                            <button type="button" id="compressRemoveFileBtn" class="file-preview-remove"
-                                aria-label="Remove file">×</button>
+                            <span class="file-preview-title">File PDF Terpilih</span>
+                            <button type="button" id="compressRemoveFileBtn" class="file-preview-remove" aria-label="Hapus file">×</button>
                         </div>
                         <div class="file-preview-details">
                             <span id="compressPreviewName" class="file-preview-name"></span>
                             <div class="file-preview-meta">
-                                <span class="file-preview-meta-item">
-                                    <span>📄</span>
-                                    <span id="compressPreviewType"></span>
-                                </span>
-                                <span class="file-preview-meta-item">
-                                    <span>💾</span>
-                                    <span id="compressPreviewSize"></span>
-                                </span>
+                                <span id="compressPreviewType" class="meta-pill"></span>
+                                <span id="compressPreviewSize" class="meta-pill"></span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" id="compressSubmitBtn" disabled>
-                    <span id="compressBtnText">Compress PDF</span>
+                <button type="submit" id="compressSubmitBtn" class="primary-btn" disabled>
+                    <span id="compressBtnText">Kompres PDF</span>
                     <span id="compressLoadingSpinner" class="spinner" style="display: none;"></span>
                 </button>
 
-                <!-- Compress Progress Bar -->
                 <div id="compressProgressContainer" class="progress-container">
                     <div class="progress-header">
-                        <span class="progress-label">Compressing...</span>
+                        <span id="compressProgressStatus" class="progress-status">Mengompres...</span>
                         <span id="compressProgressPercentage" class="progress-percentage">0%</span>
                     </div>
                     <div class="progress-bar-wrapper">
                         <div id="compressProgressBarFill" class="progress-bar-fill"></div>
                     </div>
-                    <div class="progress-details">
-                        <span id="compressProgressStatus" class="progress-status">Preparing...</span>
-                    </div>
                 </div>
             </form>
         </section>
 
+        <!-- Result Card (Muncul saat proses berhasil) -->
+        <section id="resultCard" class="result-card" style="display: none;">
+            <div class="result-card-header">
+                <div class="result-icon">✓</div>
+                <div class="result-info">
+                    <h3 id="resultTitle">Berhasil Diproses</h3>
+                    <p id="resultMeta"></p>
+                </div>
+            </div>
+            <div class="result-actions">
+                <button type="button" id="reDownloadBtn" class="secondary-btn">Download Ulang</button>
+                <span class="cleanup-pill">Auto-hapus server aktif</span>
+            </div>
+        </section>
+
+        <!-- Alert Message Area -->
         <section id="messageArea" class="message-area" style="display: none;">
             <p id="messageText"></p>
         </section>
@@ -193,29 +211,29 @@
         <!-- Auto Delete Timer -->
         <div id="deleteTimer" class="delete-timer">
             <span class="delete-timer-text">
-                Your file will be automatically deleted from the server in
+                Jaminan privasi: file otomatis dibersihkan dari server dalam
                 <span id="timerCountdown" class="delete-timer-countdown">60:00</span>
-                for your privacy.
             </span>
         </div>
 
+        <!-- Local History Section -->
         <section class="history-section">
-            <button id="historyToggle" class="history-toggle">
+            <button id="historyToggle" class="history-toggle" type="button">
                 <span class="history-toggle-icon">▶</span>
-                <span>Conversion History</span>
+                <span>Riwayat Aktivitas Lokal</span>
             </button>
             <div id="historyContent" class="history-content">
                 <ul id="historyList" class="history-list"></ul>
-                <button id="clearHistoryBtn" class="history-clear-btn">Clear History</button>
+                <button id="clearHistoryBtn" class="history-clear-btn" type="button">Bersihkan Riwayat</button>
             </div>
         </section>
 
         <footer class="footer-credit">
-            <p>made by grenitho &mdash; 2026</p>
+            <p>Convert to PDF &bull; Built by grenitho &mdash; 2026</p>
         </footer>
     </main>
 
-    <script src="script.js"></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 
 </html>

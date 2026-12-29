@@ -1,17 +1,19 @@
-﻿const CACHE_NAME = 'convert-to-pdf-v2';
+﻿const CACHE_NAME = 'convert-to-pdf-v3';
 const STATIC_ASSETS = [
     '/',
     '/index.html',
     '/style.css',
-    '/script.js',
-    '/manifest.json'
+    '/manifest.json',
+    '/js/app.js',
+    '/js/ui.js',
+    '/js/history.js',
+    '/js/tools.js'
 ];
 
 self.addEventListener('install', (event) => {
+    self.skipWaiting();
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(STATIC_ASSETS);
-        }).catch(err => console.warn('[SW] Gagal cache saat install:', err))
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
     );
 });
 
@@ -24,31 +26,19 @@ self.addEventListener('fetch', (event) => {
         fetch(event.request)
             .then((response) => {
                 if (response.status === 200) {
-                    const responseToCache = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, responseToCache);
-                    });
+                    const clone = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
                 }
                 return response;
             })
-            .catch(() => {
-                return caches.match(event.request).then((response) => {
-                    return response || new Response('Offline: UI hanya bisa dimuat dari cache.');
-                });
-            })
+            .catch(() => caches.match(event.request))
     );
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
-                        return caches.delete(cacheName);
-                    }
-                })
-            );
-        })
+        caches.keys().then((names) =>
+            Promise.all(names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n)))
+        )
     );
 });
