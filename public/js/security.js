@@ -18,7 +18,7 @@ export function initSecurityTool() {
     const submitBtn = document.getElementById('securitySubmitBtn');
     const btnText = document.getElementById('securityBtnText');
     const spinner = document.getElementById('securityLoadingSpinner');
-    const modePills = document.querySelectorAll('.mode-pill');
+    const modePills = document.querySelectorAll('.sec-mode-pill');
     const watermarkFields = document.getElementById('watermarkFields');
     const passwordFields = document.getElementById('passwordFields');
     const passwordLabel = document.getElementById('passwordFieldLabel');

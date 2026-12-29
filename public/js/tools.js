@@ -11,6 +11,20 @@
 } from './ui.js';
 import { saveHistory } from './history.js';
 
+let pdfjsLib = null;
+let JSZipLib = null;
+
+async function ensurePdfAndZip() {
+    if (!pdfjsLib) {
+        pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs';
+    }
+    if (!JSZipLib) {
+        const mod = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
+        JSZipLib = mod.default || mod;
+    }
+}
+
 function bindDropzone(labelEl, inputEl, onFilesDropped) {
     ['dragenter', 'dragover'].forEach(evt => {
         labelEl.addEventListener(evt, () => labelEl.classList.add('drag-over'), false);
@@ -66,6 +80,24 @@ export function sendXhrForm({ url, formData, onProgress, onSuccess, onError }) {
 }
 
 export function initConvertTool() {
+    // Sub-mode Switcher (To PDF vs PDF to Images)
+    const subPills = document.querySelectorAll('.convert-sub-pill');
+    const uploadForm = document.getElementById('uploadForm');
+    const pdfToImgPanel = document.getElementById('pdfToImgPanel');
+
+    subPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            subPills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            const mode = pill.getAttribute('data-conv-mode');
+            uploadForm.style.display = mode === 'to-pdf' ? 'block' : 'none';
+            pdfToImgPanel.style.display = mode === 'pdf-to-img' ? 'block' : 'none';
+            hideMessage();
+            hideResultCard();
+        });
+    });
+
+    // === SUB-PANEL A: OFFICE / IMAGE -> PDF ===
     const fileInput = document.getElementById('fileInput');
     const fileLabel = document.getElementById('fileLabel');
     const fileText = document.getElementById('fileText');
@@ -125,7 +157,7 @@ export function initConvertTool() {
         hideResultCard();
     });
 
-    document.getElementById('uploadForm').addEventListener('submit', (e) => {
+    uploadForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const file = fileInput.files[0];
         if (!file) return;
@@ -175,6 +207,127 @@ export function initConvertTool() {
                 spinner.style.display = 'none';
             }
         });
+    });
+
+    // === SUB-PANEL B: PDF -> GAMBAR (PNG/JPG + ZIP CLIENT-SIDE) ===
+    const pdfImgInput = document.getElementById('pdfImgFileInput');
+    const pdfImgLabel = document.getElementById('pdfImgFileLabel');
+    const pdfImgText = document.getElementById('pdfImgFileText');
+    const pdfImgPreview = document.getElementById('pdfImgPreview');
+    const pdfImgBtn = document.getElementById('pdfImgConvertBtn');
+    const pdfImgBtnText = document.getElementById('pdfImgBtnText');
+    const pdfImgSpinner = document.getElementById('pdfImgSpinner');
+
+    let selectedPdfForImg = null;
+
+    const resetPdfImg = () => {
+        selectedPdfForImg = null;
+        pdfImgInput.value = '';
+        pdfImgText.textContent = 'Pilih file PDF untuk diekspor ke Gambar';
+        pdfImgBtn.disabled = true;
+        pdfImgPreview.classList.remove('visible');
+    };
+
+    const handlePdfImgFile = (file) => {
+        if (!file) return resetPdfImg();
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+            return showMessage('Silakan pilih file berformat PDF.', 'error');
+        }
+        selectedPdfForImg = file;
+        pdfImgText.textContent = file.name;
+        pdfImgBtn.disabled = false;
+        hideMessage();
+        hideResultCard();
+
+        document.getElementById('pdfImgPreviewName').textContent = file.name;
+        document.getElementById('pdfImgPreviewSize').textContent = formatFileSize(file.size);
+        pdfImgPreview.classList.add('visible');
+    };
+
+    pdfImgInput.addEventListener('change', (e) => handlePdfImgFile(e.target.files[0]));
+    bindDropzone(pdfImgLabel, pdfImgInput, (files) => handlePdfImgFile(files[0]));
+    document.getElementById('pdfImgRemoveBtn').addEventListener('click', () => {
+        resetPdfImg();
+        hideMessage();
+        hideResultCard();
+    });
+
+    pdfImgBtn.addEventListener('click', async () => {
+        if (!selectedPdfForImg) return;
+
+        const format = document.getElementById('pdfImgFormat').value; // 'png' atau 'jpeg'
+        const scale = parseFloat(document.getElementById('pdfImgScale').value) || 2.0;
+        const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+        const ext = format === 'jpeg' ? 'jpg' : 'png';
+
+        pdfImgBtn.disabled = true;
+        pdfImgSpinner.style.display = 'inline-block';
+        hideMessage();
+
+        try {
+            await ensurePdfAndZip();
+            const buffer = await selectedPdfForImg.arrayBuffer();
+            const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+            const totalPages = pdfDoc.numPages;
+            const baseName = selectedPdfForImg.name.replace(/\.pdf$/i, '');
+
+            if (totalPages === 1) {
+                pdfImgBtnText.textContent = 'Merender halaman 1/1...';
+                const page = await pdfDoc.getPage(1);
+                const viewport = page.getViewport({ scale });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+
+                const blob = await new Promise(res => canvas.toBlob(res, mimeType, 0.92));
+                const outFilename = `${baseName}-page-1.${ext}`;
+
+                document.getElementById('resultBadge').textContent = 'Diproses 100% di browser';
+                showResultCard({
+                    title: 'Ekspor Gambar Selesai',
+                    meta: `1 halaman (${ext.toUpperCase()}) • Ukuran: ${formatFileSize(blob.size)}`,
+                    blob,
+                    filename: outFilename
+                });
+                saveHistory(`PDF→${ext.toUpperCase()}: ${selectedPdfForImg.name}`, outFilename, blob.size);
+            } else {
+                const zip = new JSZipLib();
+                for (let i = 1; i <= totalPages; i++) {
+                    pdfImgBtnText.textContent = `Merender halaman ${i}/${totalPages}...`;
+                    const page = await pdfDoc.getPage(i);
+                    const viewport = page.getViewport({ scale });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+
+                    const imgBlob = await new Promise(res => canvas.toBlob(res, mimeType, 0.92));
+                    const paddedNum = String(i).padStart(String(totalPages).length, '0');
+                    zip.file(`${baseName}-page-${paddedNum}.${ext}`, imgBlob);
+                }
+
+                pdfImgBtnText.textContent = 'Mengemas arsip ZIP...';
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const outFilename = `${baseName}-images.zip`;
+
+                document.getElementById('resultBadge').textContent = 'Diproses 100% di browser';
+                showResultCard({
+                    title: 'Ekspor Gambar ZIP Selesai',
+                    meta: `${totalPages} gambar (${ext.toUpperCase()}) • Ukuran ZIP: ${formatFileSize(zipBlob.size)}`,
+                    blob: zipBlob,
+                    filename: outFilename
+                });
+                saveHistory(`PDF→ZIP (${totalPages} hal): ${selectedPdfForImg.name}`, outFilename, zipBlob.size);
+            }
+        } catch (err) {
+            console.error('[PDF to Image Error]:', err);
+            showMessage('Gagal mengekspor PDF ke gambar. Pastikan file tidak terproteksi password.', 'error');
+        } finally {
+            pdfImgBtn.disabled = false;
+            pdfImgBtnText.textContent = 'Ekspor Halaman ke ZIP';
+            pdfImgSpinner.style.display = 'none';
+        }
     });
 }
 
@@ -344,6 +497,24 @@ export function initCompressTool() {
     const progressFill = document.getElementById('compressProgressBarFill');
     const progressPct = document.getElementById('compressProgressPercentage');
     const progressStat = document.getElementById('compressProgressStatus');
+    const levelPills = document.querySelectorAll('.comp-level-pill');
+    const levelDesc = document.getElementById('compressLevelDesc');
+
+    let selectedLevel = 'ebook';
+    const descMap = {
+        screen: 'Kompresi maksimal (72 DPI) — Ukuran paling kecil, cocok untuk lampiran email/WhatsApp.',
+        ebook: 'Seimbang antara kejernihan teks/gambar dan penghematan ukuran file (Direkomendasikan).',
+        printer: 'Kualitas tinggi (300 DPI) — Mempertahankan ketajaman gambar untuk dicetak.'
+    };
+
+    levelPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            levelPills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            selectedLevel = pill.getAttribute('data-comp-level');
+            levelDesc.textContent = descMap[selectedLevel] || descMap.ebook;
+        });
+    });
 
     const resetSelection = () => {
         fileInput.value = '';
@@ -392,6 +563,7 @@ export function initCompressTool() {
 
         const formData = new FormData();
         formData.append('file', file);
+        formData.append('level', selectedLevel);
 
         sendXhrForm({
             url: '/api/compress',
@@ -411,7 +583,7 @@ export function initCompressTool() {
                     blob,
                     filename
                 });
-                saveHistory(`Compress: ${file.name}`, filename, blob.size);
+                saveHistory(`Compress (${selectedLevel}): ${file.name}`, filename, blob.size);
                 resetSelection();
                 setTimeout(() => progressBox.classList.remove('visible'), 800);
                 btnText.textContent = 'Kompres PDF';

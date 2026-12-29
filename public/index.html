@@ -15,7 +15,7 @@
 
 <body>
     <div id="offlineIndicator" class="offline-indicator">
-        ⚠️ Anda sedang offline. Fitur Organize & Watermark tetap dapat dipakai secara lokal.
+        ⚠️ Anda sedang offline. Fitur Organize, Watermark & PDF-to-Image tetap bisa dipakai secara lokal.
     </div>
 
     <main class="container">
@@ -32,7 +32,7 @@
 
         <header>
             <h1>Convert to PDF</h1>
-            <p>Konversi dokumen Office, gabungkan, atur halaman, kompres, dan amankan PDF</p>
+            <p>Konversi dokumen Office, ekspor PDF ke gambar, atur halaman, kompres, dan amankan PDF</p>
         </header>
 
         <!-- Segmented Pill Navigation (5 Tab) -->
@@ -59,8 +59,15 @@
             </button>
         </nav>
 
-        <!-- ==================== TAB 1: CONVERT ==================== -->
+        <!-- ==================== TAB 1: CONVERT (FILES -> PDF & PDF -> IMAGES) ==================== -->
         <section id="convertSection" class="upload-section">
+            <!-- Sub-mode Switcher -->
+            <div class="mode-pills" style="grid-template-columns: 1fr 1fr; margin-bottom: 16px;">
+                <button type="button" class="mode-pill convert-sub-pill active" data-conv-mode="to-pdf">Dokumen / Gambar → PDF</button>
+                <button type="button" class="mode-pill convert-sub-pill" data-conv-mode="pdf-to-img">PDF → Gambar (PNG / JPG)</button>
+            </div>
+
+            <!-- Sub-panel A: Dokumen/Gambar ke PDF -->
             <form id="uploadForm" enctype="multipart/form-data">
                 <div class="input-group">
                     <input type="file" id="fileInput" name="file"
@@ -109,9 +116,64 @@
                     <span id="progressSize" class="progress-size" style="display:none;"></span>
                 </div>
             </form>
+
+            <!-- Sub-panel B: PDF ke Gambar (Client-Side Render + ZIP) -->
+            <div id="pdfToImgPanel" style="display: none;">
+                <div class="input-group">
+                    <input type="file" id="pdfImgFileInput" accept=".pdf">
+                    <label for="pdfImgFileInput" id="pdfImgFileLabel" class="dropzone">
+                        <div class="dropzone-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        </div>
+                        <span id="pdfImgFileText" class="dropzone-title">Pilih file PDF untuk diekspor ke Gambar</span>
+                        <span class="drag-hint">Setiap halaman PDF dirender menjadi PNG/JPG & dikemas dalam ZIP (100% lokal)</span>
+                        <div class="format-badges">
+                            <span>PNG / JPG</span><span>HIGH-RES 2X</span><span>AUTO ZIP</span>
+                        </div>
+                    </label>
+
+                    <div id="pdfImgPreview" class="file-preview">
+                        <div class="file-preview-header">
+                            <span class="file-preview-title">File PDF Terpilih</span>
+                            <button type="button" id="pdfImgRemoveBtn" class="file-preview-remove" aria-label="Hapus file">×</button>
+                        </div>
+                        <div class="file-preview-details">
+                            <span id="pdfImgPreviewName" class="file-preview-name"></span>
+                            <div class="file-preview-meta">
+                                <span class="meta-pill">PDF Document</span>
+                                <span id="pdfImgPreviewSize" class="meta-pill"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="security-options">
+                        <div class="field-grid-2">
+                            <div>
+                                <label class="field-label">Format Gambar</label>
+                                <select id="pdfImgFormat" class="range-input">
+                                    <option value="png">PNG (Tajam / Dokumen Teks)</option>
+                                    <option value="jpeg">JPG (Ukuran Ringan)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label">Resolusi Render</label>
+                                <select id="pdfImgScale" class="range-input">
+                                    <option value="1.5">Standar (1.5x)</option>
+                                    <option value="2.0" selected>HD Tajam (2.0x)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="pdfImgConvertBtn" class="primary-btn" disabled>
+                    <span id="pdfImgBtnText">Ekspor Halaman ke ZIP</span>
+                    <span id="pdfImgSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </div>
         </section>
 
-        <!-- ==================== TAB 2: MERGE PDF (WITH DRAG-TO-REORDER) ==================== -->
+        <!-- ==================== TAB 2: MERGE PDF ==================== -->
         <section id="mergeSection" class="upload-section" style="display: none;">
             <form id="mergeForm" enctype="multipart/form-data">
                 <div class="input-group">
@@ -192,7 +254,7 @@
             </button>
         </section>
 
-        <!-- ==================== TAB 4: COMPRESS PDF ==================== -->
+        <!-- ==================== TAB 4: COMPRESS PDF (WITH QUALITY PRESETS) ==================== -->
         <section id="compressSection" class="upload-section" style="display: none;">
             <form id="compressForm" enctype="multipart/form-data">
                 <div class="input-group">
@@ -202,9 +264,9 @@
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                         </div>
                         <span id="compressFileText" class="dropzone-title">Pilih file PDF untuk dikompres</span>
-                        <span class="drag-hint">Optimasi 150 DPI standar dokumen (Maks 40MB)</span>
+                        <span class="drag-hint">Pilih tingkat kompresi sesuai kebutuhan dokumen (Maks 40MB)</span>
                         <div class="format-badges">
-                            <span>PDF</span><span>GHOSTSCRIPT ENGINE</span>
+                            <span>72 DPI EKSTREM</span><span>150 DPI STANDAR</span><span>300 DPI CETAK</span>
                         </div>
                     </label>
 
@@ -220,6 +282,19 @@
                                 <span id="compressPreviewSize" class="meta-pill"></span>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Pilihan Preset Kompresi -->
+                    <div class="security-options">
+                        <label class="field-label">Tingkat Kompresi</label>
+                        <div class="mode-pills">
+                            <button type="button" class="mode-pill comp-level-pill" data-comp-level="screen">Ekstrem (72 DPI)</button>
+                            <button type="button" class="mode-pill comp-level-pill active" data-comp-level="ebook">Standar (150 DPI)</button>
+                            <button type="button" class="mode-pill comp-level-pill" data-comp-level="printer">Tinggi (300 DPI)</button>
+                        </div>
+                        <p id="compressLevelDesc" class="organize-hint" style="margin-bottom:0;">
+                            Seimbang antara kejernihan teks/gambar dan penghematan ukuran file (Direkomendasikan).
+                        </p>
                     </div>
                 </div>
 
@@ -269,15 +344,13 @@
                     </div>
                 </div>
 
-                <!-- Pilihan Mode Security -->
                 <div class="security-options">
                     <div class="mode-pills">
-                        <button type="button" class="mode-pill active" data-sec-mode="watermark">Cap Watermark</button>
-                        <button type="button" class="mode-pill" data-sec-mode="protect">Kunci Password</button>
-                        <button type="button" class="mode-pill" data-sec-mode="unlock">Buka Password</button>
+                        <button type="button" class="mode-pill sec-mode-pill active" data-sec-mode="watermark">Cap Watermark</button>
+                        <button type="button" class="mode-pill sec-mode-pill" data-sec-mode="protect">Kunci Password</button>
+                        <button type="button" class="mode-pill sec-mode-pill" data-sec-mode="unlock">Buka Password</button>
                     </div>
 
-                    <!-- Form Watermark -->
                     <div id="watermarkFields" class="option-panel">
                         <div class="field-row">
                             <label class="field-label">Teks Watermark</label>
@@ -302,7 +375,6 @@
                         </div>
                     </div>
 
-                    <!-- Form Password (Protect / Unlock) -->
                     <div id="passwordFields" class="option-panel" style="display: none;">
                         <div class="field-row">
                             <label id="passwordFieldLabel" class="field-label">Buat Password Baru (AES-256)</label>

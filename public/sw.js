@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'convert-to-pdf-v5';
+﻿const CACHE_NAME = 'convert-to-pdf-v6';
 const STATIC_ASSETS = [
     '/',
     '/index.html',
