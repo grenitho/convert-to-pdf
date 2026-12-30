@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'convert-to-pdf-v11';
+﻿const CACHE_NAME = 'convert-to-pdf-v12';
 const SHARE_CACHE = 'convert-to-pdf-share-v1';
 
 const ASSETS_TO_CACHE = [
@@ -79,6 +79,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(event.request)
             .then((networkRes) => {
+                // Jika server mengembalikan 502/503/504, fallback ke cache jika tersedia
+                if (networkRes && networkRes.status >= 500) {
+                    return caches.match(event.request).then((cached) => cached || networkRes);
+                }
                 if (event.request.method === 'GET' && networkRes && networkRes.status === 200 && url.origin === self.location.origin) {
                     const clone = networkRes.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
@@ -88,5 +92,3 @@ self.addEventListener('fetch', (event) => {
             .catch(() => caches.match(event.request))
     );
 });
-
-
