@@ -1,8 +1,15 @@
-﻿import { initTheme, initOfflineIndicator, showMessage } from './ui.js';
+﻿import { initThemeAndStatus, initResultCardDownload, showMessage, hideMessage, hideResultCard, stopDeleteTimer } from './ui.js';
 import { initHistory } from './history.js';
 import { initConvertTool, initMergeTool, initCompressTool } from './tools.js';
 import { initOrganizeTool } from './organizer.js';
 import { initSecurityTool } from './security.js';
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+    document.body.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+    }, false);
+});
 
 function initTabs() {
     const tabBtns = document.querySelectorAll('.tab-btn');
@@ -21,6 +28,11 @@ function initTabs() {
                 sections[key].style.display = key === target ? 'block' : 'none';
             }
         });
+        const badge = document.getElementById('resultBadge');
+        if (badge) badge.textContent = 'Auto-hapus server aktif';
+        hideMessage();
+        hideResultCard();
+        stopDeleteTimer();
     };
 
     tabBtns.forEach(btn => {
@@ -106,24 +118,20 @@ function initServerHealthBadge() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
-    initOfflineIndicator();
-    const switchTab = initTabs();
-    initHistory();
-    initConvertTool();
-    initMergeTool();
-    initCompressTool();
-    initOrganizeTool();
-    initSecurityTool();
-    initServerHealthBadge();
-    handleIncomingSharedFiles(switchTab);
+initThemeAndStatus();
+initResultCardDownload();
+const switchTab = initTabs();
+initHistory();
+initConvertTool();
+initMergeTool();
+initCompressTool();
+initOrganizeTool();
+initSecurityTool();
+initServerHealthBadge();
+handleIncomingSharedFiles(switchTab);
 
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch((err) => {
-            console.warn('ServiceWorker registration failed:', err);
-        });
-    }
-});
-
-
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}

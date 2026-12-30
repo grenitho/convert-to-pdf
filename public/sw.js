@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'convert-to-pdf-v10';
+﻿const CACHE_NAME = 'convert-to-pdf-v11';
 const SHARE_CACHE = 'convert-to-pdf-share-v1';
 
 const ASSETS_TO_CACHE = [
